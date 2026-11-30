@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Happy Birthday</title>
+  <meta name="description" content="An evening in eight chapters, made just for you.">
+  <meta name="theme-color" content="#0a0810">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="frame" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <div class="mark"><span class="mark-star">✦</span><span id="chapterLabel"></span></div>
+    <button class="sound" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on">
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-text">Sound</span>
+    </button>
+  </header>
+
+  <main id="stage">
+
+    <!-- I · The Invitation -->
+    <section class="page p-invite" data-title="The Surprise">
+      <div class="inner center">
+        <p class="kicker rv" data-tpl="A birthday surprise, just for you">A birthday surprise, just for you</p>
+        <h1 class="display rv" style="--d:1" id="inviteTitle">Tonight is<br><em>in your honour.</em></h1>
+        <div class="envelope rv" style="--d:2" id="envelope">
+          <div class="env-back"></div>
+          <div class="env-card">
+            <p class="card-kicker">Happy Birthday</p>
+            <p class="card-line">to the one and only</p>
+            <p class="card-name" id="inviteName">someone wonderful</p>
+            <p class="card-line">may this year be your most beautiful yet</p>
+          </div>
+          <div class="env-front"><svg viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50 34.6L100 0"/><path d="M0 64L43 30"/><path d="M100 64L57 30"/></svg></div>
+          <div class="env-flap"><svg viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50 37.1L100 0"/></svg></div>
+          <button class="seal" id="seal" type="button" aria-label="Break the seal and open your invitation"><span id="sealLetter">✦</span></button>
+        </div>
+        <p class="hint rv" style="--d:3" id="inviteHint">Touch the seal to open your surprise</p>
+        <button class="btn-gold cta" type="button" data-cta hidden>Begin the celebration <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <!-- II · The Constellation -->
+    <section class="page p-stars" data-title="The Birthday Sky">
+      <div class="inner split">
+        <div class="copy">
+          <p class="kicker rv" data-tpl="{name}, the sky came out for you">The sky came out for your birthday</p>
+          <h2 class="display rv" style="--d:1">Seven stars,<br><em>one for every</em><br>part of you.</h2>
+          <p class="lede rv opt" style="--d:2">On your birthday, even the stars showed up. Find each one: every star holds something I love about you.</p>
+          <div class="counter rv" style="--d:3"><b id="starCount">0</b><span>of seven found</span></div>
+          <p class="whisper" id="starWord" aria-live="polite"></p>
+          <button class="btn-gold cta" type="button" data-cta hidden>Continue <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="rv" style="--d:2">
+          <div class="sky no-swipe" id="sky"><svg id="skyLines" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
+          <p class="sky-caption" id="skyCaption"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- III · Seven Reasons -->
+    <section class="page p-reasons" data-title="Seven Reasons">
+      <div class="inner split">
+        <div class="copy">
+          <p class="kicker rv" data-tpl="Why I adore you, {name}">Why I adore you</p>
+          <h2 class="display rv" style="--d:1">Seven reasons<br>the world is<br><em>brighter</em> with you.</h2>
+          <p class="lede rv opt" style="--d:2">Seven birthday notes, one for every reason. Turn each card slowly.</p>
+          <div class="counter rv" style="--d:3"><b id="readCount">0</b><span>of seven read</span></div>
+          <button class="btn-gold cta" type="button" data-cta hidden>Continue <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="rv" style="--d:2">
+          <div class="deck no-swipe" id="deck"><div class="deck-end"><span>All seven,<br>kept close.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IV · The Year Ahead -->
+    <section class="page p-wishes" data-title="Birthday Wishes">
+      <div class="inner center">
+        <p class="kicker rv" data-tpl="{name}, choose your birthday wishes">Your wishes for the new year</p>
+        <h2 class="display rv" style="--d:1">Choose three wishes<br>for the <em>year ahead.</em></h2>
+        <p class="lede rv opt" style="--d:2">A new year of you begins today. Pick the three wishes you want most. They’ll follow you to the very last page.</p>
+        <div class="medals rv" style="--d:3" id="medals" role="group" aria-label="Wishes for the year ahead"></div>
+        <p class="chosen-line" id="chosenLine" aria-live="polite">None chosen yet</p>
+        <button class="btn-gold cta" type="button" data-cta hidden>Seal these wishes <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <!-- V · The Candles -->
+    <section class="page p-candles" data-title="The Candles">
+      <div class="rain" id="rain"></div>
+      <div class="tray" id="tray" aria-hidden="true"></div>
+      <div class="inner split">
+        <div class="copy">
+          <p class="kicker rv" data-tpl="{name}, these candles are yours">Candles for your birthday cake</p>
+          <h2 class="display rv" style="--d:1">Gather seven<br><em>candles</em> for<br>the cake.</h2>
+          <p class="lede rv opt" style="--d:2">Seven candles are drifting down for your birthday cake. Catch each one before it lands.</p>
+          <div class="counter rv" style="--d:3"><b id="candleCount">0</b><span>of seven gathered</span></div>
+          <button class="btn-gold cta" type="button" data-cta hidden>Carry them to the cake <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+        </div>
+        <div></div>
+      </div>
+    </section>
+
+    <!-- VI · The Cake -->
+    <section class="page p-cake" data-title="The Birthday Wish">
+      <div class="inner center">
+        <p class="kicker rv" data-tpl="{name}, make your wish">Your birthday wish</p>
+        <h2 class="display rv" style="--d:1">Make a wish,<br>then <em>blow.</em></h2>
+        <div class="cake rv" style="--d:2" id="cake">
+          <div class="cake-candles" id="cakeCandles"></div>
+          <div class="tier t3"></div>
+          <div class="tier t2"><span class="medallion" id="cakeMonogram">✦</span></div>
+          <div class="tier t1"></div>
+          <div class="stand"></div>
+        </div>
+        <p class="hint rv" style="--d:3" id="cakeHint">Seven candles, gathered by you</p>
+        <div class="cake-actions rv" style="--d:3">
+          <button class="btn-gold" type="button" id="lightBtn">Light the candles <svg viewBox="0 0 24 24"><path d="M12 3c2 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1-5 1.5 1 2 2 3 2 0-2-1-3 0-5z"/></svg></button>
+          <button class="hold no-swipe" type="button" id="blowBtn" hidden>
+            <svg viewBox="0 0 116 116" aria-hidden="true"><circle class="track" cx="58" cy="58" r="54"/><circle class="bar" id="holdBar" cx="58" cy="58" r="54"/></svg>
+            <span>Hold<br>to blow</span>
+          </button>
+          <button class="btn-gold cta" type="button" data-cta hidden>One more thing <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VII · The Gift -->
+    <section class="page p-gift" data-title="The Birthday Gift">
+      <div class="inner split">
+        <div class="copy">
+          <p class="kicker rv" data-tpl="{name}, this gift is yours">A birthday gift for you</p>
+          <h2 class="display rv" style="--d:1">Something kept<br><em>just for you.</em></h2>
+          <p class="lede rv opt" style="--d:2">Some birthday gifts don’t fit in a box. This one almost didn’t. Untie the ribbon.</p>
+          <p class="hint rv" style="--d:3" id="giftHint">Touch the gift to open</p>
+          <button class="btn-gold cta" type="button" data-cta hidden>To the celebration <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="gift-stage rv" style="--d:2" id="giftStage">
+          <button class="gift" type="button" id="gift" aria-label="Open your gift">
+            <span class="g-glow"></span>
+            <span class="g-box"></span>
+            <span class="g-rib-h"></span>
+            <span class="g-lid"></span>
+            <span class="g-rib-v"></span>
+            <span class="g-bow"><i></i><i></i><b></b></span>
+          </button>
+          <article class="letter no-swipe" id="letter" aria-live="polite">
+            <p class="letter-kicker">A letter</p>
+            <p class="letter-greet" id="letterGreet">Dearest you,</p>
+            <div id="letterBody"></div>
+            <p class="letter-sign">With all my love,<span class="letter-from" id="letterFrom">always</span></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIII · The Celebration -->
+    <section class="page p-finale" data-title="The Celebration">
+      <div class="halo" aria-hidden="true"><i></i></div>
+      <div class="inner center">
+        <p class="kicker rv" data-tpl="Today is all yours, {name}">Today belongs to you</p>
+        <h2 class="finale-title foil rv" style="--d:1">Happy Birthday</h2>
+        <p class="finale-name rv" style="--d:2" id="finaleName">to you</p>
+        <div class="rule rv" style="--d:3">✦</div>
+        <p class="lede rv" style="--d:3">May your new year bring you</p>
+        <div class="chips rv" style="--d:4" id="finalWishes"></div>
+        <div class="finale-actions rv" style="--d:5">
+          <button class="btn-gold" type="button" id="fireBtn">Light up the sky</button>
+          <button class="btn-ghost" type="button" id="songBtn">Play the song</button>
+          <button class="btn-ghost" type="button" id="replayBtn">Relive the evening</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="nav" aria-label="Chapters">
+    <button class="nav-arrow" id="prevBtn" type="button" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="M20 12H5M10 6l-6 6 6 6"/></svg></button>
+    <ol class="chapters" id="chapters"></ol>
+    <button class="nav-arrow" id="nextBtn" type="button" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+  </nav>
+
+  <script src="script.js"></script>
+</body>
+</html>
