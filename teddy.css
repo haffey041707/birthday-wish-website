@@ -1,0 +1,268 @@
+/* =========================================================
+   Teddy theme — cream, chocolate, soft beige & elegant pink
+   Loaded after style.css; overrides colours and adds the
+   3D teddy stage. Layout rules apply only once the bear
+   has loaded (body.has-bear), so the site still works
+   without WebGL.
+   ========================================================= */
+:root{
+  --ink:#f6ece3;              /* page base: cream */
+  --ivory:#3e2618;            /* main text: chocolate */
+  --muted:#8b6a58;
+  --gold:#c7768d;             /* accent: rose */
+  --gold-hi:#a8506a;
+  --gold-lo:#7a3b50;
+  --gold-soft:rgba(168,80,106,.24);
+  --foil:linear-gradient(100deg,#9c4762 0%,#d27d97 22%,#f2b9c9 38%,#c86a86 52%,#a14c66 68%,#e9a6b9 84%,#b45a75 100%);
+  --choc:#4a2c1c;
+  --choc-2:#6e4530;
+}
+body{
+  color:var(--ivory);
+  background:
+    radial-gradient(70% 55% at 22% 34%,rgba(255,220,196,.85) 0,transparent 65%),
+    radial-gradient(60% 50% at 88% 12%,rgba(246,196,210,.6) 0,transparent 60%),
+    radial-gradient(80% 60% at 70% 112%,rgba(214,170,140,.45) 0,transparent 60%),
+    linear-gradient(180deg,#fbf3ec 0%,#f4e4d8 55%,#ecd6c6 100%);
+}
+
+/* ---------- Room: bokeh lights & fairy-light garland ---------- */
+.room{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.room i{position:absolute;border-radius:50%;filter:blur(22px);opacity:.5;animation:bokeh 20s ease-in-out infinite alternate}
+.room i:nth-child(1){left:6%;top:10%;width:180px;height:180px;background:#ffd9c2}
+.room i:nth-child(2){left:70%;top:6%;width:140px;height:140px;background:#f7c6d4;animation-delay:-4s}
+.room i:nth-child(3){left:84%;top:58%;width:220px;height:220px;background:#f3d9bf;animation-delay:-8s}
+.room i:nth-child(4){left:40%;top:78%;width:160px;height:160px;background:#f9cfdb;animation-delay:-12s}
+.room i:nth-child(5){left:18%;top:64%;width:120px;height:120px;background:#ffe3c9;animation-delay:-6s}
+.room i:nth-child(6){left:55%;top:32%;width:90px;height:90px;background:#fbd4de;animation-delay:-10s}
+.room i:nth-child(7){left:92%;top:26%;width:80px;height:80px;background:#ffe6cf;animation-delay:-14s}
+.room i:nth-child(8){left:30%;top:20%;width:70px;height:70px;background:#f6c1cf;animation-delay:-2s}
+@keyframes bokeh{to{transform:translate(34px,-46px) scale(1.18)}}
+.garland{position:fixed;z-index:31;left:22px;right:22px;top:18px;height:30px;pointer-events:none}
+.garland svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.garland path{fill:none;stroke:rgba(110,69,48,.38);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.garland span{position:absolute;width:8px;height:10px;margin:-1px 0 0 -4px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 35%,#fffaf0,#ffd59a 55%,#f3a96a);box-shadow:0 0 10px 3px rgba(255,196,120,.55);animation:bulb 2.7s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes bulb{50%{opacity:.55;box-shadow:0 0 4px 1px rgba(255,196,120,.3)}}
+
+/* ---------- Frame, header, type ---------- */
+.vignette{background:radial-gradient(ellipse at center,transparent 55%,rgba(110,69,48,.2) 100%)}
+.frame{border-color:rgba(110,69,48,.22)}
+.frame::before{border-color:rgba(199,118,141,.18)}
+.frame i{background:#d9a0b1;box-shadow:0 0 10px rgba(217,160,177,.6)}
+.mark,.sound{color:var(--muted)}
+.sound:hover{color:var(--choc)}
+.mark-star{color:var(--gold)}
+.bars i{background:var(--gold)}
+.kicker{color:var(--gold-hi)}
+.display{color:var(--ivory)}
+.lede{color:#7a5a49}
+.hint{color:#8b6a58}
+.whisper{color:var(--gold-hi)}
+.rule{color:var(--gold)}
+.counter span{color:var(--muted)}
+
+/* ---------- Buttons ---------- */
+.btn-gold{color:#fff6ef;background:linear-gradient(135deg,#7d4c35 0%,#5a3423 50%,#3f2417 100%);box-shadow:0 14px 30px -12px rgba(74,44,28,.55),inset 0 1px rgba(255,255,255,.18)}
+.btn-gold::after{background:linear-gradient(100deg,transparent,rgba(255,214,226,.45),transparent)}
+.btn-gold:hover{box-shadow:0 18px 38px -12px rgba(74,44,28,.65),inset 0 1px rgba(255,255,255,.18)}
+.btn-ghost{color:var(--choc);border-color:rgba(74,44,28,.32);background:rgba(255,255,255,.4)}
+.btn-ghost:hover{background:rgba(255,255,255,.7);border-color:var(--choc)}
+
+/* ---------- I · Envelope in blush pink ---------- */
+.env-back{background:linear-gradient(160deg,#f2c9d3,#e3a9b8);box-shadow:0 40px 70px -30px rgba(110,69,48,.55),inset 0 0 0 1px rgba(255,255,255,.4)}
+.env-front{background:linear-gradient(172deg,#f6d6de,#ebb7c4 60%,#e2a6b5)}
+.env-flap{background:linear-gradient(180deg,#f9dfe6,#edbcc8)}
+.env-front path,.env-flap path{stroke:rgba(255,255,255,.8)}
+.env-card{box-shadow:0 24px 50px -22px rgba(110,69,48,.5)}
+
+/* ---------- II · A window onto the night sky ---------- */
+.sky{border-radius:30px;background:radial-gradient(circle at 50% 38%,#4b2b40 0,#2c1727 55%,#1c0f19 100%);box-shadow:0 30px 60px -26px rgba(74,44,28,.65),inset 0 0 0 5px rgba(255,255,255,.55),inset 0 0 0 6px rgba(199,118,141,.55),inset 0 0 50px rgba(0,0,0,.5)}
+.sky::before{background:radial-gradient(circle,rgba(242,185,201,.16),transparent 65%)}
+.sky.complete::before{background:radial-gradient(circle,rgba(242,185,201,.28),transparent 68%)}
+.sky line{stroke:#f5e2b2}
+.sky.complete line{stroke:#ffe9bf}
+.star svg{fill:#fff6ea}
+.star.found svg{fill:#ffe3a8}
+.star-label{color:#f9dde5}
+.sky-caption{color:var(--gold-hi)}
+
+/* ---------- III · Cards ---------- */
+.card{box-shadow:0 26px 50px -24px rgba(74,44,28,.55)}
+.deck-end{color:var(--gold-hi);border-color:var(--gold-soft)}
+.deck-end::before{border-color:rgba(199,118,141,.12)}
+
+/* ---------- IV · Wish tiles ---------- */
+.medal{background:rgba(255,255,255,.6);border-color:rgba(110,69,48,.16);box-shadow:0 10px 24px -16px rgba(74,44,28,.35)}
+.medal::before{border-color:rgba(199,118,141,.14)}
+.medal svg{stroke:var(--choc-2)}
+.medal h3{color:var(--choc)}
+.medal small{color:var(--muted)}
+.medal:hover{border-color:var(--gold)}
+.medal.on{background:linear-gradient(150deg,#f8d9e1,#eaa9bb 55%,#d98aa1);box-shadow:0 18px 34px -16px rgba(199,118,141,.7)}
+.medal.on::before{border-color:rgba(255,255,255,.45)}
+.medal.on h3{color:#3e2618}.medal.on small{color:#5d3a2a}.medal.on svg{stroke:#3e2618}
+.medal .pick{background:#3e2618;color:#fde8ee}
+.chosen-line{color:var(--gold-hi)}
+
+/* ---------- V · Candles ---------- */
+.tray::after{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.slot::before{border-color:rgba(168,80,106,.35)}
+
+/* ---------- VI · Cake ---------- */
+.tier{box-shadow:0 16px 26px -14px rgba(74,44,28,.45)}
+.hold{color:var(--choc)}
+.hold circle{fill:rgba(255,255,255,.45)}
+.hold .track{stroke:rgba(74,44,28,.22)}
+.hold .bar{stroke:var(--gold);filter:none}
+
+/* ---------- VII · Gift & letter ---------- */
+.letter{box-shadow:0 30px 60px -28px rgba(74,44,28,.55)}
+.bear-only{display:none}
+.gift-open{display:none}
+
+/* ---------- VIII · Finale ---------- */
+.finale-title{filter:drop-shadow(0 6px 24px rgba(199,118,141,.25))}
+.finale-name{color:var(--gold-hi);text-shadow:none}
+.p-finale .lede{color:var(--muted)}
+.chip{color:var(--choc);border-color:rgba(199,118,141,.5);background:rgba(255,255,255,.55)}
+.halo i{background:repeating-conic-gradient(from 0deg,rgba(199,118,141,.07) 0 4deg,transparent 4deg 15deg)}
+
+/* =========================================================
+   The teddy's stage (only when WebGL loaded)
+   ========================================================= */
+#bearZone{display:none}
+.has-bear #bearZone{display:block;position:fixed;z-index:12;left:28px;top:80px;bottom:26px;width:36vw;pointer-events:none;animation:bearIn 1.4s var(--ease) both}
+.has-bear #bearZone::before{content:'';position:absolute;left:2%;right:2%;top:14%;bottom:0;border-radius:50%;background:radial-gradient(58% 52% at 50% 64%,rgba(255,240,226,.95),rgba(255,226,214,.45) 55%,transparent 72%);pointer-events:none}
+@keyframes bearIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+#bear3d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.has-bear .page{padding-left:calc(36vw + 46px)!important}
+.has-bear .bear-only{display:inline}
+.has-bear .no-bear-only{display:none}
+.has-bear .gift-open{display:inline-flex;margin-top:22px}
+.has-bear .gift{display:none}
+.has-bear .p-candles .rain,.has-bear .p-candles .tray{left:66%}
+
+/* Gift chapter: the present lives in Teddy's paws, so the letter appears under the words */
+.has-bear .p-gift .split{grid-template-columns:1fr;justify-items:center;text-align:center;gap:22px}
+.has-bear .p-gift .copy{display:flex;flex-direction:column;align-items:center}
+.has-bear .p-gift .lede{margin-inline:auto}
+.has-bear .p-gift .gift-stage{display:none;height:auto;min-height:0;width:100%}
+.has-bear .p-gift .gift-stage.open{display:grid}
+.has-bear .p-gift .gift-stage.reading .letter{position:relative}
+.has-bear .p-gift.is-reading .lede,.has-bear .p-gift.is-reading .hint{display:none}
+
+/* Speech bubble */
+.bubble{position:absolute;z-index:2;left:50%;top:1%;max-width:min(86%,330px);margin:0;padding:14px 20px;border-radius:22px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(199,118,141,.28);box-shadow:0 18px 36px -18px rgba(74,44,28,.55);color:var(--choc);font:italic 500 20px/1.32 var(--serif);text-align:center;opacity:0;transform:translate(-50%,10px) scale(.95);transition:opacity .5s,transform .6s var(--ease);pointer-events:none}
+.bubble::after{content:'';position:absolute;left:50%;bottom:-8px;width:15px;height:15px;margin-left:-7.5px;background:inherit;border-right:1px solid rgba(199,118,141,.28);border-bottom:1px solid rgba(199,118,141,.28);transform:rotate(45deg)}
+.bubble.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+@media (max-height:760px) and (min-width:761px){
+  .has-bear #bearZone{top:70px;bottom:18px}
+  .bubble{font-size:17px;padding:11px 16px}
+}
+@media (max-width:760px){
+  .garland{left:10px;right:10px;top:9px;height:22px}
+  .has-bear #bearZone{left:10px;right:10px;top:62px;bottom:auto;width:auto;height:34vh}
+  .has-bear #bearZone::before{left:20%;right:0;top:0;bottom:0}
+  .has-bear .page{padding-left:20px!important;padding-top:calc(34vh + 66px)!important}
+  .has-bear .p-candles .rain{left:0;top:calc(34vh + 66px)}
+  .has-bear .p-candles .tray{left:0}
+  .top::before{background:linear-gradient(#f8eee6 55%,rgba(248,238,230,0))}
+  .bubble{left:3%;top:10%;max-width:44%;padding:10px 13px;border-radius:16px;font-size:15px;text-align:left;transform:translateY(6px) scale(.96)}
+  .bubble.show{transform:none}
+  .bubble::after{left:auto;right:-7px;top:50%;bottom:auto;margin:-6px 0 0;width:12px;height:12px;transform:rotate(-45deg)}
+}
+@media (prefers-reduced-motion:reduce){.room i,.garland span{animation:none}}
+
+/* ---------- Layout beside the teddy ---------- */
+.cta{position:relative;z-index:3}
+@media (min-width:761px){
+  .has-bear .display{font-size:clamp(2.2rem,3.5vw,3.7rem)}
+  .has-bear .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3.5vw,56px)}
+  .has-bear .finale-title{font-size:clamp(3rem,7vw,6.6rem)}
+}
+@media (max-width:760px){.has-bear .p-stars .sky{margin-top:0}}
+
+/* =========================================================
+   Teddy family chapters
+   ========================================================= */
+.has-bear #bearZone{transition:none}
+@media (min-width:761px){
+  .has-bear.stage-wide #bearZone{width:54vw}
+  .has-bear.stage-wide .page{padding-left:calc(54vw + 46px)!important}
+  .has-bear.stage-wide .display{font-size:clamp(2.1rem,3.1vw,3.2rem)}
+  .has-bear.stage-wide .finale-title{font-size:clamp(2.6rem,4.8vw,4.8rem)}
+  .has-bear.stage-wide .finale-actions{flex-direction:column;align-items:center}
+}
+@media (max-width:760px){
+  .has-bear.stage-wide #bearZone{height:42vh}
+  .has-bear.stage-wide .page{padding-top:calc(42vh + 66px)!important}
+}
+
+/* The Teddy Family */
+.friend-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}
+.friend-chip{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px 0 8px;border-radius:999px;background:rgba(255,255,255,.62);border:1px solid rgba(110,69,48,.18);color:var(--choc);font:italic 500 20px var(--serif);transition:transform .35s var(--ease),background .35s,border-color .35s,box-shadow .35s}
+.friend-chip i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),transparent 55%),var(--c);box-shadow:inset 0 0 0 1px rgba(74,44,28,.18)}
+.friend-chip:hover{transform:translateY(-2px);border-color:var(--gold)}
+.friend-chip.heard{background:linear-gradient(150deg,#f8d9e1,#eaa9bb);border-color:transparent;box-shadow:0 12px 24px -14px rgba(199,118,141,.7)}
+.friend-chip.heard span::after{content:' ✓';font-style:normal;font-size:14px}
+.p-friends .counter,.p-hug .counter{justify-content:center}
+.p-friends .whisper{max-width:28rem;font-size:21px;line-height:1.35}
+
+/* One Big Hug */
+.hug-wrap{display:grid;place-items:center;margin-top:30px}
+.hold.hug-btn{width:134px;height:134px}
+.hug-heart{display:block;width:24px;height:22px;margin:0 auto 6px;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-4.9-8-10.8A4.6 4.6 0 0 1 12 7.5a4.6 4.6 0 0 1 8 2.7C20 16.1 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-4.9-8-10.8A4.6 4.6 0 0 1 12 7.5a4.6 4.6 0 0 1 8 2.7C20 16.1 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;animation:beat 1.2s ease-in-out infinite}
+.hug-btn.pressing .hug-heart{animation-duration:.45s}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+
+/* The Birthday Photo */
+.polaroid{margin:22px auto 0;width:min(100%,300px);transform:rotate(-2deg);filter:drop-shadow(0 24px 30px rgba(74,44,28,.35));animation:develop 1.3s var(--ease) both}
+.polaroid img{display:block;width:100%;height:auto;max-height:44vh;object-fit:contain}
+.polaroid img:not([src]){display:none}
+.polaroid figcaption{padding:26px 18px;background:#fffdf9;font:400 30px/1.2 var(--script);color:var(--choc)}
+@keyframes develop{from{opacity:0;transform:rotate(-9deg) translateY(30px) scale(.9);filter:brightness(1.8) saturate(0)}to{opacity:1;transform:rotate(-2deg)}}
+.photo-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+.p-photo.has-photo .lede{display:none}
+.flash{position:fixed;inset:0;z-index:45;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .75s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+
+/* Candle tray sits in the page flow, under the counter, never over the button */
+.p-candles .tray,.has-bear .p-candles .tray{position:relative;left:auto;right:auto;bottom:auto;z-index:3;justify-content:flex-start;margin-top:20px;padding-bottom:10px}
+.p-candles .tray::after{left:0;transform:none;width:min(300px,100%)}
+@media (max-width:760px){
+  .p-candles .tray,.has-bear .p-candles .tray{justify-content:center}
+  .p-candles .tray::after{left:50%;transform:translateX(-50%)}
+}
+
+/* Stars: breathing room between the Continue button and the sky panel */
+@media (max-width:760px){.p-stars .split{gap:22px}.p-stars .copy .cta{margin-bottom:4px}}
+
+/* Candles: let real taps reach the falling candles through the text layer */
+.p-candles .inner,.p-candles .split,.p-candles .copy{pointer-events:none}
+.p-candles .cta{pointer-events:auto}
+.p-candles .rain{z-index:4}
+.p-candles .drop{z-index:1}
+.p-candles .rain{pointer-events:none}
+.p-candles .drop{pointer-events:auto}
+
+/* ---------- Wax seal: hand-pressed, monogrammed ---------- */
+.seal{width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:47% 53% 51% 49%/52% 47% 53% 48%;background:radial-gradient(circle at 32% 28%,#b84a5e 0,#8a2a3d 38%,#641a2b 70%,#4a1220 100%);box-shadow:0 12px 24px -6px rgba(74,20,32,.55),0 3px 6px rgba(74,20,32,.35),inset 0 2px 2px rgba(255,220,225,.28),inset 0 -6px 12px rgba(40,6,14,.5)}
+.seal::before{inset:13px;border:none;border-radius:50%;background:radial-gradient(circle at 60% 70%,#7c2234,#5c1626 70%);box-shadow:inset 0 3px 6px rgba(30,4,10,.6),inset 0 -2px 2px rgba(255,200,210,.18),0 1px 0 rgba(255,210,218,.25)}
+.seal::after{content:'';position:absolute;inset:19px;border-radius:50%;border:1px dotted rgba(240,207,143,.55);pointer-events:none}
+.seal span{position:relative;z-index:1;display:flex;align-items:baseline;gap:1px;transform:translateY(1px)}
+.seal span.mono b{font:400 31px/1 var(--script);color:#f2d39a;text-shadow:0 1px 0 rgba(60,10,20,.8),0 -1px 0 rgba(255,236,200,.35),0 0 10px rgba(242,211,154,.25)}
+.seal span.mono i{font:italic 500 15px/1 var(--serif);color:#e9c587;margin:0 2px;transform:translateY(-3px);text-shadow:0 1px 0 rgba(60,10,20,.8)}
+.seal:hover{transform:scale(1.05) rotate(-3deg)}
+@media (max-width:760px){
+  .seal{width:86px;height:86px;margin:-43px 0 0 -43px}
+  .seal::before{inset:11px}.seal::after{inset:16px}
+  .seal span.mono b{font-size:26px}.seal span.mono i{font-size:13px}
+}
+
+/* Monogram sits fully inside the inner ring */
+.seal span.mono{gap:0;letter-spacing:-.02em}
+.seal span.mono b{font-size:23px}
+.seal span.mono i{font-size:11px;margin:0 1px;transform:translateY(-2px)}
+@media (max-width:760px){.seal span.mono b{font-size:19px}.seal span.mono i{font-size:9.5px}}

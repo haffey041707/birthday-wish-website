@@ -4,18 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Happy Birthday</title>
-  <meta name="description" content="An evening in eight chapters, made just for you.">
-  <meta name="theme-color" content="#0a0810">
+  <meta name="description" content="A birthday surprise hosted by a family of teddy bears.">
+  <meta name="theme-color" content="#f6ece3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="teddy.css?v=9">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
+  <div class="room" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="garland" id="garland" aria-hidden="true"><svg viewBox="0 0 1000 30" preserveAspectRatio="none"><path d="M0 2Q125 30 250 2Q375 30 500 2Q625 30 750 2Q875 30 1000 2"/></svg></div>
   <div class="vignette" aria-hidden="true"></div>
   <div class="frame" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+  <div id="bearZone" aria-label="A teddy bear holding your birthday surprises. Tap him for a hug.">
+    <canvas id="bear3d"></canvas>
+    <p class="bubble" id="bubble" role="status" aria-live="polite"></p>
+  </div>
   <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="flash" id="flash" aria-hidden="true"></div>
 
   <header class="top">
     <div class="mark"><span class="mark-star">✦</span><span id="chapterLabel"></span></div>
@@ -27,7 +36,7 @@
   <main id="stage">
 
     <!-- I · The Invitation -->
-    <section class="page p-invite" data-title="The Surprise">
+    <section class="page p-invite" data-key="invite" data-title="The Surprise">
       <div class="inner center">
         <p class="kicker rv" data-tpl="A birthday surprise, just for you">A birthday surprise, just for you</p>
         <h1 class="display rv" style="--d:1" id="inviteTitle">Tonight is<br><em>in your honour.</em></h1>
@@ -49,7 +58,7 @@
     </section>
 
     <!-- II · The Constellation -->
-    <section class="page p-stars" data-title="The Birthday Sky">
+    <section class="page p-stars" data-key="stars" data-title="The Birthday Sky">
       <div class="inner split">
         <div class="copy">
           <p class="kicker rv" data-tpl="{name}, the sky came out for you">The sky came out for your birthday</p>
@@ -67,7 +76,7 @@
     </section>
 
     <!-- III · Seven Reasons -->
-    <section class="page p-reasons" data-title="Seven Reasons">
+    <section class="page p-reasons" data-key="reasons" data-title="Seven Reasons">
       <div class="inner split">
         <div class="copy">
           <p class="kicker rv" data-tpl="Why I adore you, {name}">Why I adore you</p>
@@ -82,8 +91,21 @@
       </div>
     </section>
 
+    <!-- The Teddy Family -->
+    <section class="page p-friends" data-key="friends" data-title="The Teddy Family">
+      <div class="inner center">
+        <p class="kicker rv" data-tpl="{name}, some friends came to celebrate you">Some friends came to celebrate you</p>
+        <h2 class="display rv" style="--d:1">The whole teddy family<br>came for <em>you.</em></h2>
+        <p class="lede rv opt" style="--d:2">Each of them brought you a birthday wish. Tap a teddy, or a name below, to hear it.</p>
+        <div class="friend-chips rv" style="--d:3" id="friendChips" role="group" aria-label="Teddy friends"></div>
+        <div class="counter rv" style="--d:3"><b id="friendCount">0</b><span>of four wishes heard</span></div>
+        <p class="whisper" id="friendWish" aria-live="polite"></p>
+        <button class="btn-gold cta" type="button" data-cta hidden>Continue <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
     <!-- IV · The Year Ahead -->
-    <section class="page p-wishes" data-title="Birthday Wishes">
+    <section class="page p-wishes" data-key="wishes" data-title="Birthday Wishes">
       <div class="inner center">
         <p class="kicker rv" data-tpl="{name}, choose your birthday wishes">Your wishes for the new year</p>
         <h2 class="display rv" style="--d:1">Choose three wishes<br>for the <em>year ahead.</em></h2>
@@ -95,15 +117,15 @@
     </section>
 
     <!-- V · The Candles -->
-    <section class="page p-candles" data-title="The Candles">
+    <section class="page p-candles" data-key="candles" data-title="The Candles">
       <div class="rain" id="rain"></div>
-      <div class="tray" id="tray" aria-hidden="true"></div>
       <div class="inner split">
         <div class="copy">
           <p class="kicker rv" data-tpl="{name}, these candles are yours">Candles for your birthday cake</p>
           <h2 class="display rv" style="--d:1">Gather seven<br><em>candles</em> for<br>the cake.</h2>
           <p class="lede rv opt" style="--d:2">Seven candles are drifting down for your birthday cake. Catch each one before it lands.</p>
           <div class="counter rv" style="--d:3"><b id="candleCount">0</b><span>of seven gathered</span></div>
+          <div class="tray" id="tray" aria-hidden="true"></div>
           <button class="btn-gold cta" type="button" data-cta hidden>Carry them to the cake <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
         </div>
         <div></div>
@@ -111,7 +133,7 @@
     </section>
 
     <!-- VI · The Cake -->
-    <section class="page p-cake" data-title="The Birthday Wish">
+    <section class="page p-cake" data-key="cake" data-title="The Birthday Wish">
       <div class="inner center">
         <p class="kicker rv" data-tpl="{name}, make your wish">Your birthday wish</p>
         <h2 class="display rv" style="--d:1">Make a wish,<br>then <em>blow.</em></h2>
@@ -134,15 +156,34 @@
       </div>
     </section>
 
+    <!-- One Big Hug -->
+    <section class="page p-hug" data-key="hug" data-title="One Big Hug">
+      <div class="inner center">
+        <p class="kicker rv" data-tpl="{name}, everyone wants to hug you">Everyone wants to hug you</p>
+        <h2 class="display rv" style="--d:1">One big<br><em>teddy hug.</em></h2>
+        <p class="lede rv opt" style="--d:2">Press and hold until the ring is full. Every teddy will squeeze in.</p>
+        <div class="hug-wrap rv" style="--d:3">
+          <button class="hold hug-btn no-swipe" type="button" id="hugBtn">
+            <svg viewBox="0 0 116 116" aria-hidden="true"><circle class="track" cx="58" cy="58" r="54"/><circle class="bar" id="hugBar" cx="58" cy="58" r="54"/></svg>
+            <span><i class="hug-heart" aria-hidden="true"></i>Hold<br>to hug</span>
+          </button>
+        </div>
+        <div class="counter rv" style="--d:4"><b id="hugCount">0</b><span>hugs sent</span></div>
+        <p class="whisper" id="hugLine" aria-live="polite"></p>
+        <button class="btn-gold cta" type="button" data-cta hidden>Continue <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
     <!-- VII · The Gift -->
-    <section class="page p-gift" data-title="The Birthday Gift">
+    <section class="page p-gift" data-key="gift" data-title="The Birthday Gift">
       <div class="inner split">
         <div class="copy">
           <p class="kicker rv" data-tpl="{name}, this gift is yours">A birthday gift for you</p>
           <h2 class="display rv" style="--d:1">Something kept<br><em>just for you.</em></h2>
           <p class="lede rv opt" style="--d:2">Some birthday gifts don’t fit in a box. This one almost didn’t. Untie the ribbon.</p>
-          <p class="hint rv" style="--d:3" id="giftHint">Touch the gift to open</p>
-          <button class="btn-gold cta" type="button" data-cta hidden>To the celebration <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+          <p class="hint rv" style="--d:3" id="giftHint"><span class="no-bear-only">Touch the gift to open</span><span class="bear-only">Tap the present in Teddy’s paws</span></p>
+          <button class="btn-ghost gift-open rv" style="--d:4" type="button" id="giftOpen">Open your gift</button>
+          <button class="btn-gold cta" type="button" data-cta hidden>Smile for a photo <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
         </div>
         <div class="gift-stage rv" style="--d:2" id="giftStage">
           <button class="gift" type="button" id="gift" aria-label="Open your gift">
@@ -163,8 +204,23 @@
       </div>
     </section>
 
+    <!-- The Birthday Photo -->
+    <section class="page p-photo" data-key="photo" data-title="The Birthday Photo">
+      <div class="inner center">
+        <p class="kicker rv" data-tpl="{name}, one picture to keep forever">One picture to keep forever</p>
+        <h2 class="display rv" style="--d:1">Smile for the<br><em>birthday photo.</em></h2>
+        <p class="lede rv opt" style="--d:2">The whole teddy family is ready. Take the photo and keep it.</p>
+        <figure class="polaroid" id="polaroid" hidden><img id="photoImg" alt="Your birthday photo with the teddy family"><figcaption id="photoCap"></figcaption></figure>
+        <div class="photo-actions rv" style="--d:3">
+          <button class="btn-gold" type="button" id="snapBtn">Take the photo</button>
+          <a class="btn-ghost" id="photoSave" download="birthday-teddy-photo.jpg" hidden>Save the photo</a>
+        </div>
+        <button class="btn-gold cta" type="button" data-cta hidden>To the celebration <svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
     <!-- VIII · The Celebration -->
-    <section class="page p-finale" data-title="The Celebration">
+    <section class="page p-finale" data-key="finale" data-title="The Celebration">
       <div class="halo" aria-hidden="true"><i></i></div>
       <div class="inner center">
         <p class="kicker rv" data-tpl="Today is all yours, {name}">Today belongs to you</p>
@@ -189,6 +245,8 @@
     <button class="nav-arrow" id="nextBtn" type="button" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6"/></svg></button>
   </nav>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=9"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script type="module" src="teddy.js?v=9"></script>
 </body>
 </html>

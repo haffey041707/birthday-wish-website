@@ -7,6 +7,7 @@
    ========================================================= */
 const CONFIG = {
   name: 'Areeba',   // the birthday person
+  monogram: ['H', 'A'],   // letters pressed into the wax seal
   from: '',   // who it's from, e.g. 'Hafeez'
   traits: ['Grace', 'Courage', 'Kindness', 'Brilliance', 'Warmth', 'Wonder', 'Light'],
   reasons: [
@@ -25,6 +26,12 @@ const CONFIG = {
     { name: 'Serenity',  note: 'Quiet mornings, easy breaths',    icon: 'moon' },
     { name: 'Success',   note: 'Every dream within reach',        icon: 'crown' },
     { name: 'Health',    note: 'Strength in body and soul',       icon: 'leaf' }
+  ],
+  friends: [
+    { name: 'Snowy', color: '#f3ece2', wish: 'I wish you a year as soft and bright as fresh snow.' },
+    { name: 'Cocoa', color: '#5a3826', wish: 'I wish you sweet days and even sweeter surprises.' },
+    { name: 'Rosie', color: '#efb7c6', wish: 'I wish you a heart that is always full of love.' },
+    { name: 'Honey', color: '#e0ac5f', wish: 'I wish you giggles, warm hugs and lots of cake!' }
   ],
   letter: [
     'On your birthday I wanted to give you something that wouldn’t fit in a box, so here it is: a reminder that you are one of the brightest parts of this world.',
@@ -48,6 +55,14 @@ const params = new URLSearchParams(location.search);
 const NAME = (params.get('to') || CONFIG.name || '').trim().slice(0, 40);
 const FROM = (params.get('from') || CONFIG.from || '').trim().slice(0, 40);
 const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+const HEART = new Path2D('M0 5.5C-2.8 3.5-6 1.2-6-1.8A3.2 3.2 0 0 1 0-3.4A3.2 3.2 0 0 1 6-1.8C6 1.2 2.8 3.5 0 5.5Z');
+window.BDAY = { name: NAME };
+/* Talk to the 3D teddy (teddy.js). Calls made before it loads are queued. */
+const bear = (fn, ...a) => {
+  const t = window.Teddy;
+  if (t && typeof t[fn] === 'function') return t[fn](...a);
+  (window.__teddyQ = window.__teddyQ || []).push([fn, a]);
+};
 
 function makeSprite(size, stops) {
   const c = document.createElement('canvas'); c.width = c.height = size;
@@ -151,6 +166,14 @@ const Sound = (() => {
     light(i) { if (!ok()) return; const t = now(); noise(t, .3, { freq: 900, q: .4, gain: .045, attack: .05 }); bell(hz([72, 76, 79, 84, 88, 91, 96][i % 7]), t + .03, .045); },
     blow() { if (!ok()) return; const t = now(), f = noise(t, 1.4, { type: 'lowpass', freq: 800, q: .3, gain: .15, attack: .25 }); f.frequency.exponentialRampToValueAtTime(220, t + 1.4); },
     unwrap() { if (!ok()) return; const t = now(); for (let k = 0; k < 5; k++) noise(t + k * .09, .2, { freq: 1600 + k * 450, q: .6, gain: .045 }); [72, 76, 79, 84].forEach((m, k) => bell(hz(m), t + .6 + k * .12, .07)); },
+    squeak() {
+      if (!ok()) return;
+      const t = now(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(720, t); o.frequency.exponentialRampToValueAtTime(1500, t + 0.09); o.frequency.exponentialRampToValueAtTime(1080, t + 0.2);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.26);
+    },
     pop() { if (!ok()) return; const t = now(); voice(85, t, .45, { gain: .16, send: .4 }); noise(t + .03, .7, { type: 'highpass', freq: 3200, gain: .04, attack: .004 }); },
     song() {
       if (!ok() || now() < songEnds) return;
@@ -164,27 +187,36 @@ const Sound = (() => {
 })();
 
 /* =========================================================
-   Gold dust (background)
+   Floating hearts & warm sparkles (background)
    ========================================================= */
 (function dust() {
   const cv = $('#dust'), cx = cv.getContext('2d');
-  const sprite = makeSprite(64, [[0, 'rgba(255,250,232,1)'], [.18, 'rgba(245,220,160,.75)'], [.45, 'rgba(214,178,106,.18)'], [1, 'rgba(214,178,106,0)']]);
+  const COLS = ['#f2a7bd', '#e98aa4', '#f6c9a8', '#e8b86b', '#f9d3dd'];
+  const sprites = COLS.map(c => makeSprite(64, [[0, c], [.25, c + 'cc'], [.6, c + '33'], [1, c + '00']]));
   let W, H, parts = [], raf = 0;
-  const spawn = any => ({ x: Math.random() * W, y: any ? Math.random() * H : H + 12, r: rand(.6, 2.4), vy: -rand(.06, .34), sw: rand(0, 6.28), ss: rand(.004, .012), tw: rand(0, 6.28), ts: rand(.01, .035), a: rand(.25, .85) });
+  const spawn = any => {
+    const heart = Math.random() < .35;
+    return { x: Math.random() * W, y: any ? Math.random() * H : H + 20, heart, r: heart ? rand(1.1, 2.4) : rand(.6, 2.2), vy: -rand(.08, .32), sw: rand(0, 6.28), ss: rand(.004, .012), tw: rand(0, 6.28), ts: rand(.01, .03), a: rand(.3, .8), ci: (Math.random() * COLS.length) | 0 };
+  };
   function resize() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    parts = Array.from({ length: Math.round(Math.min(150, W * H / 9000)) }, () => spawn(true));
+    parts = Array.from({ length: Math.round(Math.min(110, W * H / 11000)) }, () => spawn(true));
     if (reduced) draw();
   }
   function draw() {
-    cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter';
+    cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = 'source-over';
     for (const p of parts) {
-      if (!reduced) { p.y += p.vy; p.sw += p.ss; p.tw += p.ts; p.x += Math.sin(p.sw) * .25; if (p.y < -12) Object.assign(p, spawn(false)); }
-      const s = p.r * 6;
-      cx.globalAlpha = p.a * (.4 + .6 * (Math.sin(p.tw) * .5 + .5));
-      cx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s);
+      if (!reduced) { p.y += p.vy; p.sw += p.ss; p.tw += p.ts; p.x += Math.sin(p.sw) * .3; if (p.y < -24) Object.assign(p, spawn(false)); }
+      const a = p.a * (.45 + .55 * (Math.sin(p.tw) * .5 + .5));
+      if (p.heart) {
+        cx.save(); cx.globalAlpha = a * .6; cx.translate(p.x, p.y); cx.rotate(Math.sin(p.sw) * .35);
+        cx.scale(p.r, p.r); cx.fillStyle = COLS[p.ci]; cx.fill(HEART); cx.restore();
+      } else {
+        const sz = p.r * 6; cx.globalAlpha = a;
+        cx.drawImage(sprites[p.ci], p.x - sz / 2, p.y - sz / 2, sz, sz);
+      }
     }
     cx.globalAlpha = 1;
   }
@@ -202,10 +234,11 @@ const Sound = (() => {
    ========================================================= */
 const FX = (() => {
   const cv = $('#fx'), cx = cv.getContext('2d');
-  const GLOW = ['#fff6dc', '#f5e2b2', '#d6b26a', '#f0c9b0', '#e9d5ff'];
-  const CONF = ['#f5e2b2', '#d6b26a', '#b08a45', '#fbf6ec', '#e7c3b3'];
+  const GLOW = ['#e98aa4', '#f2a7bd', '#e8b86b', '#f6c9a8', '#d9677f'];
+  const CONF = ['#f2a7bd', '#e8b86b', '#fbf3ea', '#c98a63', '#e98aa4', '#7a4a33'];
+  const HEARTS = ['#e8899f', '#f2a7bd', '#d9677f', '#f6c1cf'];
   const sprites = {};
-  GLOW.forEach(c => { sprites[c] = makeSprite(48, [[0, '#ffffff'], [.2, c], [.5, c + '55'], [1, c + '00']]); });
+  GLOW.forEach(c => { sprites[c] = makeSprite(48, [[0, c], [.3, c + 'dd'], [.6, c + '44'], [1, c + '00']]); });
   let W, H, parts = [], rockets = [], raf = 0, lastPop = 0;
   function resize() { const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   resize(); addEventListener('resize', debounce(resize, 150));
@@ -225,6 +258,12 @@ const FX = (() => {
     }
     run();
   }
+  function hearts(x, y, n = 14) {
+    for (let i = 0; i < n && room(); i++) {
+      parts.push({ k: 'h', x: x + rand(-20, 20), y: y + rand(-10, 10), vx: rand(-2.2, 2.2), vy: -rand(2, 5.5), g: -.015, drag: .97, size: rand(12, 24), rot: rand(-.4, .4), col: pick(HEARTS), life: 1, decay: rand(.008, .014) });
+    }
+    run();
+  }
   function firework(x = W * rand(.18, .82), y = H * rand(.14, .42)) {
     rockets.push({ x, y: H + 10, ty: y, col: pick(GLOW) });
     run();
@@ -233,19 +272,19 @@ const FX = (() => {
     const n = 70 + (Math.random() * 40 | 0), base = rand(2.2, 5.2);
     for (let i = 0; i < n && room(); i++) {
       const a = (i / n) * 6.28 + rand(-.05, .05), s = base * rand(.55, 1);
-      parts.push({ k: 's', x: r.x, y: r.ty, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: .045, drag: .975, size: rand(7, 14), col: Math.random() < .25 ? '#fff6dc' : r.col, life: 1, decay: rand(.008, .015), tw: Math.random() < .3 });
+      parts.push({ k: 's', x: r.x, y: r.ty, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: .045, drag: .975, size: rand(7, 14), col: Math.random() < .25 ? '#f6c9a8' : r.col, life: 1, decay: rand(.008, .015), tw: Math.random() < .3 });
     }
     sparkle(r.x, r.ty, 18, 1.6);
     const t = performance.now(); if (t - lastPop > 120) { Sound.pop(); lastPop = t; }
   }
   function tick() {
     cx.clearRect(0, 0, W, H);
-    cx.globalCompositeOperation = 'lighter';
+    cx.globalCompositeOperation = 'source-over';
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i];
       r.y += (r.ty - r.y) * .07 - 1.4;
-      if (room()) parts.push({ k: 's', x: r.x + rand(-1, 1), y: r.y + 6, vx: rand(-.3, .3), vy: rand(.4, 1.2), g: .02, drag: .96, size: rand(4, 8), col: '#f5e2b2', life: .8, decay: .04 });
-      cx.globalAlpha = 1; cx.drawImage(sprites['#fff6dc'], r.x - 8, r.y - 8, 16, 16);
+      if (room()) parts.push({ k: 's', x: r.x + rand(-1, 1), y: r.y + 6, vx: rand(-.3, .3), vy: rand(.4, 1.2), g: .02, drag: .96, size: rand(4, 8), col: '#f2a7bd', life: .8, decay: .04 });
+      cx.globalAlpha = 1; cx.drawImage(sprites['#e8b86b'], r.x - 8, r.y - 8, 16, 16);
       if (r.y <= r.ty + 5) { explode(r); rockets.splice(i, 1); }
     }
     for (let i = parts.length - 1; i >= 0; i--) {
@@ -254,9 +293,13 @@ const FX = (() => {
       if (p.life <= 0 || p.y > H + 40) { parts.splice(i, 1); continue; }
       if (p.k === 's') {
         const a = p.tw ? p.life * (.5 + .5 * Math.sin(p.life * 60)) : p.life;
-        cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = Math.max(0, a);
+        cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = Math.max(0, a);
         const s = p.size * (.6 + p.life * .4);
-        cx.drawImage(sprites[p.col] || sprites['#f5e2b2'], p.x - s / 2, p.y - s / 2, s, s);
+        cx.drawImage(sprites[p.col] || sprites['#f2a7bd'], p.x - s / 2, p.y - s / 2, s, s);
+      } else if (p.k === 'h') {
+        cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = Math.min(1, p.life * 1.6);
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); const hs = p.size / 12; cx.scale(hs, hs);
+        cx.fillStyle = p.col; cx.fill(HEART); cx.restore();
       } else {
         p.rot += p.vr; p.flip += p.vf;
         cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = Math.min(1, p.life * 2.5);
@@ -268,7 +311,7 @@ const FX = (() => {
     raf = (parts.length || rockets.length) ? requestAnimationFrame(tick) : 0;
     if (!raf) cx.clearRect(0, 0, W, H);
   }
-  return { sparkle, confetti, firework, get W() { return W; }, get H() { return H; } };
+  return { sparkle, confetti, hearts, firework, get W() { return W; }, get H() { return H; } };
 })();
 
 /* =========================================================
@@ -278,6 +321,9 @@ const pages = $$('.page'), N = pages.length;
 const done = Array(N).fill(false);
 const enter = {}, leave = {};
 let current = -1;
+const K = {};
+pages.forEach((p, i) => { K[p.dataset.key] = i; });
+const WIDE = new Set(['friends', 'hug', 'photo', 'finale']);
 
 const chapterList = $('#chapters'), prevBtn = $('#prevBtn'), nextBtn = $('#nextBtn');
 const chapterBtns = ROMAN.slice(0, N).map((r, i) => {
@@ -302,6 +348,10 @@ function go(i) {
   const label = $('#chapterLabel'); label.textContent = '';
   label.textContent = p.dataset.title;
   updateNav();
+  const key = p.dataset.key;
+  document.body.classList.toggle('stage-wide', WIDE.has(key));
+  bear('chapter', key);
+  fitAll(); setTimeout(fitAll, 950);
   enter[i] && enter[i]();
 }
 function complete(i) {
@@ -392,7 +442,13 @@ addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
   const inv = $('#inviteName');
   inv.textContent = NAME || 'someone wonderful';
   if (inv.textContent.length > 12) inv.classList.add('long');
-  $('#sealLetter').textContent = initial;
+  const seal = $('#sealLetter');
+  if (CONFIG.monogram && CONFIG.monogram.length === 2) {
+    seal.textContent = '';
+    const [l, r] = CONFIG.monogram, mk = (tag, t) => { const e = document.createElement(tag); e.textContent = t; return e; };
+    seal.append(mk('b', l), mk('i', '&'), mk('b', r));
+    seal.classList.add('mono');
+  } else seal.textContent = initial;
   $('#cakeMonogram').textContent = initial;
   $('#skyCaption').textContent = NAME ? `Your crown, ${NAME}` : 'A crown, made for you';
   $('#finaleName').textContent = NAME ? `dear ${NAME}` : 'to you';
@@ -417,7 +473,8 @@ addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
     await wait(T(1100));
     env.classList.add('front');
     $('#inviteHint').textContent = 'Your birthday surprise awaits';
-    complete(0);
+    bear('celebrate');
+    complete(K.invite);
   });
 })();
 
@@ -448,6 +505,7 @@ addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
       found.add(k); s.classList.add('found');
       s.setAttribute('aria-label', CONFIG.traits[k]);
       Sound.star(found.size - 1);
+      bear('nod');
       FX.sparkle(...center(s), 24, 3.5);
       count.textContent = found.size;
       word.textContent = CONFIG.traits[k];
@@ -457,9 +515,10 @@ addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
           sky.classList.add('complete');
           word.textContent = 'Every star, found.';
           Sound.chime();
+          bear('celebrate');
           const r = sky.getBoundingClientRect();
           CROWN.forEach(([px, py], j) => setTimeout(() => FX.sparkle(r.left + r.width * px / 100, r.top + r.height * py / 100, 16, 2.5), j * 90));
-          complete(1);
+          complete(K.stars);
         }, T(700));
       }
     });
@@ -500,7 +559,7 @@ addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
     read++; count.textContent = read;
     layout();
     if (read < cards.length) { if (document.activeElement === c) cards[read].focus({ preventScroll: true }); }
-    else { deck.classList.add('empty'); Sound.chime(); complete(2); }
+    else { deck.classList.add('empty'); Sound.chime(); bear('celebrate'); complete(K.reasons); }
   }));
   layout();
 })();
@@ -529,7 +588,7 @@ const chosen = [];
       const at = chosen.indexOf(w.name);
       if (at >= 0) { chosen.splice(at, 1); Sound.select(false); }
       else if (chosen.length >= 3) { m.classList.remove('nope'); void m.offsetWidth; m.classList.add('nope'); return; }
-      else { chosen.push(w.name); Sound.select(true); FX.sparkle(...center(m), 18, 3); }
+      else { chosen.push(w.name); Sound.select(true); FX.sparkle(...center(m), 18, 3); bear('nod'); }
       paint();
     });
     m.addEventListener('animationend', () => m.classList.remove('nope'));
@@ -547,7 +606,7 @@ const chosen = [];
     line.textContent = chosen.length === 0 ? 'None chosen yet'
       : chosen.length < 3 ? `${chosen.join(' · ')} — ${3 - chosen.length} more to go`
       : `${chosen.join(' · ')}`;
-    if (chosen.length === 3) complete(3);
+    if (chosen.length === 3) { if (!done[K.wishes]) bear('celebrate'); complete(K.wishes); }
   }
 })();
 
@@ -579,6 +638,7 @@ let gathered = 0;
     FX.sparkle(x, y - 30, 30, 4);
     d.remove();
     Sound.gather(gathered);
+    bear('nod');
     slots[gathered].classList.add('filled');
     slots[gathered].innerHTML = '<i class="flame"></i><i class="stick"></i>';
     gathered++; count.textContent = gathered;
@@ -587,14 +647,15 @@ let gathered = 0;
       rain.querySelectorAll('.drop').forEach(x => x.remove());
       Sound.chime();
       FX.sparkle(...center(tray), 60, 6);
-      complete(4);
+      bear('celebrate');
+      complete(K.candles);
     }
   }
   function start() { if (gathered >= TOTAL || timer) return; spawn(); timer = setInterval(spawn, 850); }
   function stop() { clearInterval(timer); timer = 0; }
-  enter[4] = start;
-  leave[4] = () => { stop(); rain.innerHTML = ''; };
-  document.addEventListener('visibilitychange', () => { if (current !== 4) return; document.hidden ? stop() : start(); });
+  enter[K.candles] = start;
+  leave[K.candles] = () => { stop(); rain.innerHTML = ''; };
+  document.addEventListener('visibilitychange', () => { if (current !== K.candles) return; document.hidden ? stop() : start(); });
 })();
 
 /* =========================================================
@@ -616,6 +677,7 @@ let gathered = 0;
     cakeEl.classList.add('lit');
     await wait(T(400));
     hint.textContent = 'Close your eyes. Make your wish.';
+    bear('say', 'Close your eyes and make a wish…', 3800);
     blowBtn.hidden = false;
   });
   let t0 = 0, raf = 0, blown = false;
@@ -634,6 +696,7 @@ let gathered = 0;
   }
   function endHold() {
     if (blown || !t0) return;
+    if (performance.now() - t0 >= HOLD) { cancelAnimationFrame(raf); return finish(); }
     cancelAnimationFrame(raf); t0 = 0;
     blowBtn.classList.remove('pressing');
     bar.style.transition = 'stroke-dashoffset .45s'; bar.style.strokeDashoffset = C;
@@ -651,7 +714,9 @@ let gathered = 0;
     const r = cakeEl.getBoundingClientRect();
     FX.confetti(r.left + r.width / 2, r.top + r.height * .3, 170, 1.1);
     Sound.chime();
-    complete(5);
+    bear('celebrate');
+    bear('say', 'Your wish is on its way!', 3200);
+    complete(K.cake);
   }
   blowBtn.addEventListener('pointerdown', startHold);
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => blowBtn.addEventListener(ev, endHold));
@@ -664,21 +729,191 @@ let gathered = 0;
    VII · The Gift
    ========================================================= */
 (function gift() {
-  const stage = $('#giftStage'), giftBtn = $('#gift'), body = $('#letterBody');
+  const stage = $('#giftStage'), giftBtn = $('#gift'), body = $('#letterBody'), openBtn = $('#giftOpen'), page = stage.closest('.page');
   CONFIG.letter.forEach((t, i) => { const p = document.createElement('p'); p.textContent = t; p.style.setProperty('--i', i); body.append(p); });
-  giftBtn.addEventListener('click', async () => {
+  async function open(at) {
     if (stage.classList.contains('open')) return;
     stage.classList.add('open');
+    if (openBtn) openBtn.hidden = true;
     Sound.unwrap();
     $('#giftHint').textContent = 'For you';
-    await wait(T(900));
-    const [x, y] = center(giftBtn);
+    const teddy = document.body.classList.contains('has-bear');
+    const p = teddy ? bear('openGift') : null;
+    if (p && p.then) await Promise.race([p, wait(2200)]); else await wait(T(900));
+    let x, y;
+    if (at && at.x != null) ({ x, y } = at);
+    else if (teddy && window.Teddy && window.Teddy.giftScreen) ({ x, y } = window.Teddy.giftScreen());
+    else [x, y] = center(giftBtn);
     FX.sparkle(x, y - 40, 60, 6);
     FX.confetti(x, y - 20, 60, .6);
+    FX.hearts(x, y - 20, 16);
     await wait(T(400));
+    page.classList.add('is-reading');
     stage.classList.add('reading');
     await wait(T(1600));
-    complete(6);
+    complete(K.gift);
+  }
+  giftBtn.addEventListener('click', () => open());
+  if (openBtn) openBtn.addEventListener('click', () => open());
+  document.addEventListener('teddy:gift', e => { if (current === K.gift) open(e.detail); });
+})();
+
+/* Tapping the teddy: a squeak and a little burst of hearts */
+document.addEventListener('teddy:poke', e => {
+  Sound.init(); Sound.squeak();
+  FX.hearts(e.detail.x, e.detail.y, 10);
+  FX.sparkle(e.detail.x, e.detail.y, 14, 3);
+});
+
+/* Fairy-light garland along the top */
+(function garland() {
+  const g = $('#garland');
+  if (!g) return;
+  const path = g.querySelector('path'), L = path.getTotalLength(), N = 26;
+  for (let i = 0; i <= N; i++) {
+    const p = path.getPointAtLength(L * i / N), b = document.createElement('span');
+    b.style.left = (p.x / 10) + '%'; b.style.top = p.y + 'px';
+    b.style.setProperty('--d', `${-(i % 6) * 0.45}s`);
+    g.append(b);
+  }
+})();
+
+/* =========================================================
+   The Teddy Family — four friends, four birthday wishes
+   ========================================================= */
+(function teddyFamily() {
+  const wrap = $('#friendChips'), count = $('#friendCount'), line = $('#friendWish');
+  const heard = new Set();
+  const chips = CONFIG.friends.map((f, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'friend-chip';
+    b.innerHTML = '<i></i><span></span>';
+    b.querySelector('i').style.setProperty('--c', f.color);
+    b.querySelector('span').textContent = f.name;
+    b.setAttribute('aria-label', `Hear ${f.name}’s birthday wish`);
+    b.addEventListener('click', () => meetFriend(i));
+    wrap.append(b);
+    return b;
+  });
+  function meetFriend(i, at) {
+    const f = CONFIG.friends[i];
+    if (!f) return;
+    Sound.init(); Sound.select(true);
+    bear('meet', i, f.wish);
+    const [x, y] = at ? [at.x, at.y] : center(chips[i]);
+    FX.hearts(x, y, 8);
+    line.textContent = `“${f.wish}” — ${f.name}`;
+    if (heard.has(i)) return;
+    heard.add(i); chips[i].classList.add('heard'); count.textContent = heard.size;
+    if (heard.size === CONFIG.friends.length) setTimeout(() => { bear('celebrateAll'); Sound.chime(); complete(K.friends); }, T(900));
+  }
+  document.addEventListener('teddy:friend', e => {
+    if (current === K.friends) meetFriend(e.detail.i, e.detail);
+    else { Sound.init(); Sound.squeak(); FX.hearts(e.detail.x, e.detail.y, 8); }
+  });
+})();
+
+/* =========================================================
+   One Big Hug — hold to hug, every teddy squeezes in
+   ========================================================= */
+(function bigHug() {
+  const btn = $('#hugBtn'), bar = $('#hugBar'), count = $('#hugCount'), line = $('#hugLine');
+  const C = 339.3, HOLD = 1800;
+  let t0 = 0, raf = 0, hugs = 0, lastHeart = 0;
+  function step(now) {
+    const p = Math.min(1, (now - t0) / HOLD);
+    bar.style.strokeDashoffset = C * (1 - p);
+    if (now - lastHeart > 260) { lastHeart = now; const [x, y] = center(btn); FX.hearts(x, y - 30, 2); }
+    if (p >= 1) return finish();
+    raf = requestAnimationFrame(step);
+  }
+  function start(e) {
+    if (t0) return;
+    if (e && e.cancelable) e.preventDefault();
+    Sound.init();
+    t0 = performance.now(); bar.style.transition = '';
+    btn.classList.add('pressing');
+    bear('hugAll', true);
+    raf = requestAnimationFrame(step);
+  }
+  function stop() {
+    if (!t0) return;
+    if (performance.now() - t0 >= HOLD) return finish();
+    cancelAnimationFrame(raf); t0 = 0;
+    btn.classList.remove('pressing');
+    bar.style.transition = 'stroke-dashoffset .45s'; bar.style.strokeDashoffset = C;
+    bear('hugAll', false);
+  }
+  function finish() {
+    cancelAnimationFrame(raf); t0 = 0;
+    btn.classList.remove('pressing');
+    hugs++; count.textContent = hugs;
+    bar.style.transition = 'stroke-dashoffset .6s'; bar.style.strokeDashoffset = C;
+    bear('hugAll', false); bear('celebrateAll');
+    Sound.chime();
+    const [x, y] = center(btn);
+    FX.hearts(x, y - 30, 26); FX.sparkle(x, y, 30, 4);
+    line.textContent = hugs === 1 ? 'Hug delivered. Five teddies, all hugging you.' : 'Another one! You can never have too many.';
+    bear('say', hugs === 1 ? 'That was the biggest hug ever!' : 'More hugs! Yay!', 3200);
+    complete(K.hug);
+  }
+  btn.addEventListener('pointerdown', start);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) start(e); });
+  btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+})();
+
+/* =========================================================
+   The Birthday Photo — a polaroid with the whole teddy family
+   ========================================================= */
+(function birthdayPhoto() {
+  const snap = $('#snapBtn'), fig = $('#polaroid'), img = $('#photoImg'), cap = $('#photoCap'), save = $('#photoSave'), flash = $('#flash');
+  const page = snap.closest('.page');
+  const dateText = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const title = NAME ? `Happy Birthday, ${NAME}` : 'Happy Birthday';
+  function compose(src) {
+    return new Promise(res => {
+      const im = new Image();
+      im.onload = () => {
+        const W = 900, P = 40, ar = Math.min(1.45, Math.max(0.72, im.width / im.height));
+        const IW = W - P * 2, IH = Math.round(IW / ar), H = P + IH + 190;
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const g = c.getContext('2d');
+        g.fillStyle = '#fffdf9'; g.fillRect(0, 0, W, H);
+        const gr = g.createLinearGradient(0, P, 0, P + IH); gr.addColorStop(0, '#fbeee6'); gr.addColorStop(1, '#f1d9cf');
+        g.fillStyle = gr; g.fillRect(P, P, IW, IH);
+        const sc = Math.max(IW / im.width, IH / im.height), dw = im.width * sc, dh = im.height * sc;
+        g.save(); g.beginPath(); g.rect(P, P, IW, IH); g.clip(); g.drawImage(im, P + (IW - dw) / 2, P + (IH - dh) / 2, dw, dh); g.restore();
+        g.textAlign = 'center';
+        g.fillStyle = '#3e2618'; g.font = '64px "Pinyon Script", cursive'; g.fillText(title, W / 2, P + IH + 100);
+        g.fillStyle = '#a8506a'; g.font = '500 20px Jost, sans-serif'; g.fillText(dateText.toUpperCase(), W / 2, P + IH + 148);
+        res(c.toDataURL('image/jpeg', 0.92));
+      };
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+  }
+  snap.addEventListener('click', async () => {
+    if (snap.disabled) return;
+    snap.disabled = true;
+    Sound.init();
+    bear('photoPose');
+    for (const n of ['3', '2', '1']) { bear('say', n + '…', 900); Sound.select(true); await wait(T(800)); }
+    bear('say', 'Say “cheese”!', 1600);
+    await wait(T(300));
+    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+    Sound.paper();
+    const raw = window.Teddy && window.Teddy.snapshot ? window.Teddy.snapshot() : null;
+    const out = raw ? await compose(raw) : null;
+    bear('photoRelax'); bear('celebrateAll');
+    cap.textContent = `${title} · ${dateText}`;
+    if (out) { img.src = out; save.href = out; save.hidden = false; cap.hidden = true; }
+    else { img.removeAttribute('src'); cap.hidden = false; }
+    fig.hidden = false; page.classList.add('has-photo');
+    snap.textContent = 'Take another';
+    snap.disabled = false;
+    complete(K.photo);
   });
 })();
 
@@ -690,16 +925,17 @@ let gathered = 0;
   let show = [];
   const clear = () => { show.forEach(clearTimeout); show = []; };
   function volley(n, gap) { for (let i = 0; i < n; i++) show.push(setTimeout(() => FX.firework(), i * gap + rand(0, gap * .5))); }
-  enter[7] = () => {
+  enter[K.finale] = () => {
     chips.textContent = '';
     (chosen.length ? chosen : ['Joy', 'Love', 'Wonder']).forEach(w => { const s = document.createElement('span'); s.className = 'chip'; s.textContent = w; chips.append(s); });
-    complete(7);
+    complete(K.finale);
     clear();
     if (!reduced) volley(9, 650);
     show.push(setTimeout(() => FX.confetti(FX.W / 2, FX.H * .35, 200, 1.4), 400));
+    show.push(setTimeout(() => FX.hearts(FX.W / 2, FX.H * .5, 24), 1200));
     show.push(setTimeout(() => Sound.song(), 900));
   };
-  leave[7] = clear;
+  leave[K.finale] = clear;
   $('#fireBtn').addEventListener('click', () => volley(6, 260));
   $('#songBtn').addEventListener('click', () => { if (!Sound.on) { Sound.toggle(); paintSound(); } Sound.init(); Sound.song(); });
   $('#replayBtn').addEventListener('click', () => go(0));
