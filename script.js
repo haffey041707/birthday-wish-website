@@ -199,10 +199,10 @@ const Sound = (() => {
     return { x: Math.random() * W, y: any ? Math.random() * H : H + 20, heart, r: heart ? rand(1.1, 2.4) : rand(.6, 2.2), vy: -rand(.08, .32), sw: rand(0, 6.28), ss: rand(.004, .012), tw: rand(0, 6.28), ts: rand(.01, .03), a: rand(.3, .8), ci: (Math.random() * COLS.length) | 0 };
   };
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = 1;
     W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    parts = Array.from({ length: Math.round(Math.min(110, W * H / 11000)) }, () => spawn(true));
+    parts = Array.from({ length: Math.round(Math.min(45, W * H / 22000)) }, () => spawn(true));
     if (reduced) draw();
   }
   function draw() {
@@ -240,7 +240,7 @@ const FX = (() => {
   const sprites = {};
   GLOW.forEach(c => { sprites[c] = makeSprite(48, [[0, c], [.3, c + 'dd'], [.6, c + '44'], [1, c + '00']]); });
   let W, H, parts = [], rockets = [], raf = 0, lastPop = 0;
-  function resize() { const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function resize() { const dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   resize(); addEventListener('resize', debounce(resize, 150));
   const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
   const room = () => parts.length < 1800;
@@ -468,9 +468,9 @@ addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
     env.classList.add('open');
     FX.sparkle(x, y, 46, 5);
     Sound.chime();
-    await wait(T(800));
+    await wait(T(550));
     env.classList.add('out'); Sound.paper();
-    await wait(T(1100));
+    await wait(T(700));
     env.classList.add('front');
     $('#inviteHint').textContent = 'Your birthday surprise awaits';
     bear('celebrate');

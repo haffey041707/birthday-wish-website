@@ -266,3 +266,29 @@ body{
 .seal span.mono b{font-size:23px}
 .seal span.mono i{font-size:11px;margin:0 1px;transform:translateY(-2px)}
 @media (max-width:760px){.seal span.mono b{font-size:19px}.seal span.mono i{font-size:9.5px}}
+
+/* No chapter label in the top-left corner */
+.mark{display:none!important}
+.top{justify-content:flex-end}
+
+/* ---------- Speed: snappier pacing, lighter rendering ---------- */
+.page{filter:none!important;transition:opacity .45s var(--ease),transform .5s var(--ease),visibility 0s linear .45s!important}
+.page.is-active{transition-delay:0s!important}
+.is-active .rv{animation-duration:.6s!important;animation-delay:calc(var(--d,0) * 60ms + 60ms)!important}
+.cta:not([hidden]){animation-duration:.5s!important}
+.bubble{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,253,250,.96);transition:opacity .3s,transform .35s var(--ease)}
+.room i{filter:none;animation:none;opacity:.55;-webkit-mask:radial-gradient(circle,#000 0,transparent 70%);mask:radial-gradient(circle,#000 0,transparent 70%)}
+.garland span{animation-name:bulbSoft}
+@keyframes bulbSoft{50%{opacity:.5}}
+.envelope .env-card,.envelope .env-flap,.envelope .env-back,.envelope .env-front{transition-duration:.7s!important}
+
+/* ---------- Speed: stop effects that repaint the whole screen every frame ---------- */
+.display em,.foil,.counter b{animation:none!important;background-position:30% 0!important}
+.btn-gold::after{animation:none!important;display:none}
+.seal{animation:none!important}
+.halo i{animation:none!important}
+.star svg{filter:drop-shadow(0 0 4px rgba(246,239,226,.7))!important}
+.star.found svg{filter:drop-shadow(0 0 6px var(--gold))!important}
+.nav-arrow.ready{animation:none}
+.bars i{animation-duration:1.6s}
+.garland span{animation:none!important;opacity:.9}
